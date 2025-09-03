@@ -1,6 +1,8 @@
 
 # Replication Package for "Regulatory Leakage Among Financial Advisors: Evidence From FINRA Regulation of 'Bad' Brokers"
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.16998719.svg)](https://doi.org/10.5281/zenodo.16998719)
+
 ## Overview
 
 This replication package contains all code and documentation needed to reproduce the analysis and figures in the above-named study. The project examines how financial advisors with misconduct records migrate between different regulatory regimes (FINRA, SEC investment advisors, state investment advisors, and insurance producers) in response to increased regulatory scrutiny.
