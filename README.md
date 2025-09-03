@@ -17,16 +17,21 @@ bad_brokers/
 ├── pixi.toml                          # Package management configuration
 └── data/                              # Symlinked to shared data directory
     ├── input/                         # Raw input data files
-    │   ├── NPN_LOA.csv                # Insurance lines of authority
+    │   ├── NAIC_state_year_clean.csv  # NAIC state insurance department data
+    │   ├── NPN_LOA_anon.csv           # Insurance lines of authority (anonymized)
+    │   ├── TX_compl.csv               # Texas complaint data
     │   ├── bls_advisor_salary.xlsx    # BLS wage data
-    │   ├── drp_history.csv            # Disciplinary actions
-    │   ├── exam_history.csv           # Professional exams
+    │   ├── drp_history_anon.csv       # Disciplinary actions (anonymized)
+    │   ├── exam_history_anon.csv      # Professional exams (anonymized)
     │   ├── firm_crds.csv              # Firm identifiers
     │   ├── firm_summary.csv           # Firm characteristics
-    │   ├── ins_reg_history.csv        # Insurance registrations
-    │   ├── producer_matches.csv       # Name matching results
+    │   ├── ia_bd_reg3_anon.csv        # Investment advisor registrations (anonymized)
+    │   ├── ins_assets.csv             # Insurance industry assets data
+    │   ├── ins_reg_history_anon.csv   # Insurance registrations (anonymized)
+    │   ├── new_registrations.csv      # New registration statistics
+    │   ├── producer_matches_anon.csv  # Name matching results (anonymized)
     │   ├── reg_history.csv            # Registration history
-    │   ├── state_history.csv          # State registrations
+    │   ├── state_history_anon.csv     # State registrations (anonymized)
     │   └── wgnd_2_0_name-gender-code.csv  # Gender name dictionary
     └── output/                        # SAS output files created by 01_merge.ipynb
 ```
@@ -35,9 +40,13 @@ bad_brokers/
 
 | Data Name | File(s) | Provided? | Source/Access |
 |-----------|---------|-----------|---------------|
-| FINRA BrokerCheck | data/input/drp_history.csv, reg_history.csv, exam_history.csv, firm_crds.csv, firm_summary.csv | Yes | FINRA, see <https://brokercheck.finra.org/> |
-| SEC IAPD | data/input/state_history.csv | Yes | SEC IAPD, <https://adviserinfo.sec.gov/> |
-| State Insurance Producer | data/input/ins_reg_history.csv, NPN_LOA.csv | Yes | State insurance departments, NAIC |
+| FINRA BrokerCheck | data/input/drp_history_anon.csv, reg_history.csv, exam_history_anon.csv, firm_crds.csv, firm_summary.csv | Yes | FINRA, see <https://brokercheck.finra.org/> |
+| SEC IAPD | data/input/state_history_anon.csv, ia_bd_reg3_anon.csv | Yes | SEC IAPD, <https://adviserinfo.sec.gov/> |
+| State Insurance Producer | data/input/ins_reg_history_anon.csv, NPN_LOA_anon.csv, producer_matches_anon.csv | Yes | State insurance departments, NAIC |
+| NAIC State Data | data/input/NAIC_state_year_clean.csv | Yes | National Association of Insurance Commissioners |
+| Insurance Assets | data/input/ins_assets.csv | Yes | Industry reports |
+| New Registrations | data/input/new_registrations.csv | Yes | Regulatory filings |
+| Texas Complaints | data/input/TX_compl.csv | Yes | Texas Department of Insurance |
 | BLS Wage Data | data/input/bls_advisor_salary.xlsx | Yes | U.S. Bureau of Labor Statistics |
 | Gender Data | data/input/wgnd_2_0_name-gender-code.csv | Yes | Gender API, see file |
 | Merged Analysis Data | data/output/all_reg.sas7bdat, last.sas7bdat, tx_all.sas7bdat, tx_recidivism.sas7bdat, cma_map.sas7bdat, cma_drop_last.sas7bdat, sankey2.sas7bdat | No | Derived |
@@ -50,8 +59,8 @@ See FOIA Log below for details on our public records requests for insurance prod
 
 ### Software Requirements
 
-- R (v4.2+ recommended)
-  - data.table (v1.14+)
+- R (v4.4+ recommended)
+  - data.table (v1.16.4+)
   - haven (v2.5+)
   - lubridate (v1.9+)
   - lfe (v3.1.1+)
@@ -64,11 +73,16 @@ See FOIA Log below for details on our public records requests for insurance prod
   - ggthemes (v5.0+)
   - IRdisplay (v1.1+)
   - plotly (v4.10+)
-  - remotes (for ggiplot)
-  - ggiplot (GitHub: beniaminogreen/ggiplot)
-- Python 3.10+ (for working with R/SAS kernels)
+  - tidyverse (v2.0+)
+  - binsreg
+  - mapproj (v1.2.12+)
+  - marginaleffects (v0.10+, for ggfixest)
+  - dreamerr (for ggfixest)
+  - legendry (v0.2+, for ggfixest)
+  - ggfixest (v0.3+, installed from CRAN tarballs with pak)
+- Python 3.12+ (for working with R/SAS kernels)
 - SAS (for data prep)
-- pixi (optional: for environment management)
+- pixi (recommended: for environment management)
 
 ### Hardware Requirements
 
@@ -97,30 +111,24 @@ jupyter lab
 
 ### Alternative: Using the Portable Environment
 
-A self-extracting executable `environment.sh` (618MB) is provided that contains all necessary R packages. To use it:
+A portable environment archive `environment.tar` (~586MB) is provided that contains all necessary conda packages plus 83 R package source tarballs (ggfixest and dependencies). To use it:
 
 ```bash
-# Make the environment executable
-chmod a+x environment.sh
+# Install pixi-pack for unpacking (if not already installed)
+# See https://github.com/Quantco/pixi-pack
 
-# Extract the environment
-./environment.sh
+# Unpack the environment  
+pixi-unpack environment.tar
 
-# Make the activate script executable
-chmod a+x activate.sh
+# Install the custom ggfixest package from the included tarball
+pixi shell
+Rscript -e "pak::pak('local::r_packages/src/contrib/ggfixest_0.3.0.tar.gz')"
 
-# Activate the environment
-source activate.sh
-
-# Use R with all packages pre-installed
-R
+# Start Jupyter
+jupyter lab
 ```
 
-Note: Only the GitHub package `ggiplot` needs manual installation after activating:
-
-```r
-remotes::install_github("beniaminogreen/ggiplot")
-```
+The environment contains all conda packages plus an offline CRAN repository with ggfixest and 83 dependency tarballs (~65MB), ready for installation with pak.
 
 ### Running the Analysis
 

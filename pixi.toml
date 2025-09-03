@@ -40,21 +40,25 @@ r-irkernel = ">=1.3.2,<2"
 r-mapproj = ">=1.2.12,<2"
 r-plotly = ">=4.10.0,<5"
 
-# Dependencies for r-ggfixest
-r-marginaleffects = ">=0.10.0,<1"
-r-dreamerr = "*"
-r-legendry = ">=0.2,<1"
+# R Package Installer
+r-pak = ">=0.7.0,<1"
 
-# r-ggfixest will be built manually with rattler-build
+# r-ggfixest and dependencies will be installed with pak from CRAN tarballs
 
-[tasks.generate-r-recipe]
-cmd = "rattler-build generate-recipe cran ggfixest > recipe.yaml"
+[tasks.download-r-packages]
+cmd = "Rscript -e \"pak::pkg_download('ggfixest', dest_dir = 'r_packages', dependencies = TRUE)\""
+
+[tasks.install-r-packages]
+cmd = "Rscript -e \"pak::pak('local::r_packages/src/contrib/ggfixest_0.3.0.tar.gz')\""
 
 [tasks.pack-environment]
-cmd = "pixi-pack --inject output/linux-64/r-ggfixest-0.3.0-hb0f4dca_0.conda --use-cache ~/.pixi-pack/cache"
+cmd = "pixi-pack --use-cache ~/.pixi-pack/cache"
 
-# Note: Run 'pixi run generate-r-recipe' to generate recipe.yaml (if needed)
-# Note: Run 'rattler-build build' to build custom R packages
-# Note: Run 'pixi run create-local-channel' to create conda channel from built packages
-# Note: Run 'pixi run pack-environment' to create environment.tar with custom packages
-# Note: Users extract environment.tar and have offline access to all packages
+[tasks.append-r-packages]
+cmd = "tar -rf environment.tar r_packages/"
+
+# Note: Run 'pixi run download-r-packages' to download ggfixest + 83 dependencies (~65MB)
+# Note: Run 'pixi run install-r-packages' to install packages with pak from r_packages/  
+# Note: Run 'pixi run pack-environment' to create base environment.tar (~472MB)
+# Note: Run 'pixi run append-r-packages' to add R packages directory to environment.tar (~586MB total)
+# Note: Users extract environment.tar, run pak::pkg_install() on r_packages/*.tar.gz

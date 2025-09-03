@@ -10,3 +10,4 @@ recipe.yaml
 data/
 .claude/
 .vscode/
+r_packages/
