@@ -111,13 +111,16 @@ pixi shell
 jupyter lab
 ```
 
-### Alternative: Using the Portable Environment
+### Alternative: Using the Portable Environment from Zenodo
 
-A portable environment archive `environment.tar` (~586MB) is provided that contains all necessary conda packages plus 83 R package source tarballs (ggfixest and dependencies). To use it:
+A portable environment archive `environment.tar` (~586MB) and the required data files `data.tar.gz` (~548MB) are available through the Zenodo DOI above. Download both archives from Zenodo, then to use the environment:
 
 ```bash
 # Install pixi-pack for unpacking (if not already installed)
 # See https://github.com/Quantco/pixi-pack
+
+# Extract the data files
+tar -xzf data.tar.gz
 
 # Unpack the environment  
 pixi-unpack environment.tar
@@ -134,8 +137,8 @@ The environment contains all conda packages plus an offline CRAN repository with
 
 ### Running the Analysis
 
-1. Set up the environment using the portable environment above or install packages manually (see Software Requirements).
-2. Ensure all required data files are available in the data/input directory (see Data Availability above).
+1. Set up the environment using the portable environment from Zenodo or install packages manually (see Software Requirements).
+2. If using Zenodo archives, extract `data.tar.gz` to get all required data files in the data/input directory.
 3. Run `01_merge.ipynb` to process and merge data (runtime: 2-4 hours).
 4. Run `02_analysis.ipynb` to generate all tables and figures (runtime: 30-60 minutes).
 5. Outputs (tables and figures) are generated within the notebooks.
