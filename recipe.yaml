@@ -1,0 +1,60 @@
+context: {}
+
+package:
+  name: r-ggfixest
+  version: 0.3.0
+
+source:
+- url:
+  - https://cran.r-project.org/src/contrib/ggfixest_0.3.0.tar.gz
+  - https://cran.r-project.org/src/contrib/Archive/ggfixest_0.3.0.tar.gz
+  sha256: ecc1004af0c1515c878d3c7c239b2cd7ac2c24908c205105a20e91733d5b650b
+
+build:
+  script: R CMD INSTALL --build .
+
+requirements:
+  host:
+  - r-base
+  - r-base >=4.1.0
+  - r-ggplot2 >=2.2.0
+  - r-fixest >=0.11.2
+  - r-dreamerr
+  - r-scales
+  - r-marginaleffects >=0.10.0
+  - r-legendry >=0.2
+  run:
+  - r-base
+  - r-ggplot2 >=2.2.0
+  - r-fixest >=0.11.2
+  - r-dreamerr
+  - r-scales
+  - r-marginaleffects >=0.10.0
+  - r-legendry >=0.2
+  # -  r-knitr  # suggested
+  # -  r-rmarkdown  # suggested
+  # -  r-tinytest >=1.4.1  # suggested
+  # -  r-tinysnapshot >=0.0.3  # suggested
+  # -  r-magick  # suggested
+  # -  r-rsvg  # suggested
+  # -  r-svglite >=2.2.0  # suggested
+  # -  r-fontquiver  # suggested
+  # -  r-data.table  # suggested
+
+tests:
+- script:
+  - Rscript -e 'library("ggfixest")'
+
+about:
+  homepage: https://grantmcdermott.com/ggfixest/
+  summary: Dedicated 'ggplot2' Methods for 'fixest' Objects
+  description: |-
+    Provides 'ggplot2' equivalents of fixest::coefplot() and
+    fixest::iplot(), for producing nice coefficient plots and
+    interaction plots. Enables some additional functionality and
+    convenience features, including grouped multi-'fixest' object
+    faceting and programmatic updates to existing plots (e.g.,
+    themes and aesthetics).
+  license: GPL-3.0-only
+  repository: https://github.com/cran/ggfixest
+

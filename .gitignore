@@ -4,3 +4,5 @@
 *.egg-info
 *.lock
 .DS_Store
+*.conda
+output/
